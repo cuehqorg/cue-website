@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="cue-install-url" content="">
+<title>Friend invite · Cue</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font-family: system-ui, sans-serif;
+    background: #0a1223;
+    color: #f4f8ff;
+  }
+  body {
+    margin: 0;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse at 50% 8%, #182d50, transparent 70%);
+  }
+  main { width: min(27rem, calc(100% - 3rem)); }
+  header { color: #76e7f6; font-size: 1.25rem; font-weight: 700; }
+  h1 { margin: .75rem 0; font-size: clamp(2.25rem, 7vw, 3.5rem); line-height: 1.1; }
+  p { color: #bfd0e7; line-height: 1.6; }
+  nav { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0; }
+  a {
+    padding: .75rem 1rem;
+    border: 1px solid #76e7f6;
+    border-radius: .75rem;
+    color: #b9f6ff;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  #open { background: #76e7f6; color: #091526; }
+  [hidden] { display: none; }
+</style>
+<main>
+  <header>Cue</header>
+  <h1>You’re invited to Cue</h1>
+  <p id="message">Open this invite in Cue on your iPhone to join and add your friend.</p>
+  <nav id="actions" aria-label="Invite actions" hidden>
+    <a id="open">Open Cue</a>
+    <a id="install" hidden>Get Cue</a>
+  </nav>
+  <p id="after-install" hidden>After installing Cue, reopen this link and tap Open Cue.</p>
+  <p id="install-help" hidden>Need Cue? Ask the friend who sent you this link for access to the current build. After installing Cue, reopen this link.</p>
+  <noscript><p>Enable JavaScript to open this invite in Cue.</p></noscript>
+</main>
+<script>
+  const openCue = document.querySelector("#open");
+  const install = document.querySelector("#install");
+  const installURL = document.querySelector('meta[name="cue-install-url"]').content;
+
+  function showInvite() {
+    const token = location.hash.slice(1);
+    const validInvite = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(token);
+    document.querySelector("#actions").hidden = !validInvite;
+    document.querySelector("#after-install").hidden = !validInvite || !installURL;
+    document.querySelector("#install-help").hidden = !validInvite || Boolean(installURL);
+    document.querySelector("#message").textContent = validInvite
+      ? "Open this invite in Cue on your iPhone to join and add your friend."
+      : "This link is missing its invite code. Ask your friend to send you a new link.";
+
+    if (validInvite) openCue.href = `app.cue.ios2://invite#${token}`;
+    if (validInvite && installURL) {
+      install.href = installURL;
+      install.hidden = false;
+    }
+  }
+
+  showInvite();
+  addEventListener("hashchange", showInvite);
+</script>
+</html>
